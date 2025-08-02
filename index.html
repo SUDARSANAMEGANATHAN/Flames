@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FLAMES Compatibility Checker</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #ff6b6b;
+            --secondary-color: #4ecdc4;
+            --dark-color: #292f36;
+            --light-color: #f7fff7;
+            --accent-color: #ffd166;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: var(--dark-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px 0;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .flames-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 20px;
+        }
+        
+        label {
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        
+        input {
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        .names-container {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .names-container .input-group {
+            flex: 1;
+        }
+        
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            background-color: #ff5252;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(255, 107, 107, 0.3);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .result-container {
+            margin-top: 30px;
+            text-align: center;
+            display: none;
+        }
+        
+        .flames-result {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+        }
+        
+        .flames-description {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            line-height: 1.8;
+        }
+        
+        .flames-animation {
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        
+        .flames-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: conic-gradient(var(--primary-color) 0%, var(--secondary-color) 20%, var(--accent-color) 40%, var(--primary-color) 60%, var(--secondary-color) 80%, var(--accent-color) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            font-weight: bold;
+            animation: spin 2s ease-in-out;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .flames-meaning {
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+        
+        .flames-meaning h3 {
+            text-align: center;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+        
+        .meaning-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .meaning-item {
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+        
+        .meaning-letter {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+        
+        .reset-btn {
+            background-color: var(--dark-color);
+            margin-top: 20px;
+        }
+        
+        .reset-btn:hover {
+            background-color: #3a3f44;
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--dark-color);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .toast.show {
+            opacity: 1;
+        }
+        
+        @media (max-width: 600px) {
+            .names-container {
+                flex-direction: column;
+            }
+            
+            .flames-meaning {
+                padding: 15px;
+            }
+            
+            .meaning-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-heart"></i> FLAMES Compatibility Checker</h1>
+            <p class="subtitle">Discover your relationship compatibility!</p>
+        </header>
+        
+        <div class="flames-container">
+            <div class="input-group">
+                <label for="name1">Your Name</label>
+                <input type="text" id="name1" placeholder="Enter your name" autocomplete="off">
+            </div>
+            
+            <div class="input-group">
+                <label for="name2">Friend's/Loved One's Name</label>
+                <input type="text" id="name2" placeholder="Enter their name" autocomplete="off">
+            </div>
+            
+            <div style="text-align: center;">
+                <button id="check-btn" class="btn">
+                    <i class="fas fa-magic"></i> Check FLAMES
+                </button>
+            </div>
+            
+            <div id="result-container" class="result-container">
+                <div class="flames-animation">
+                    <div class="flames-circle" id="flames-letter"></div>
+                </div>
+                <div id="flames-result" class="flames-result"></div>
+                <p id="flames-description" class="flames-description"></p>
+                <button id="reset-btn" class="btn reset-btn">
+                    <i class="fas fa-redo"></i> Try Again
+                </button>
+            </div>
+        </div>
+        
+        <div class="flames-meaning">
+            <h3><i class="fas fa-info-circle"></i> What is FLAMES?</h3>
+            <div class="meaning-list">
+                <div class="meaning-item">
+                    <div class="meaning-letter">F</div>
+                    <p>F – Friend: You both are great friends.</p>
+                </div>
+                <div class="meaning-item">
+                    <div class="meaning-letter">L</div>
+                    <p>L – Love: There's love between you.</p>
+                </div>
+                <div class="meaning-item">
+                    <div class="meaning-letter">A</div>
+                    <p>A – Affection: A soft corner exists between you.</p>
+                </div>
+                <div class="meaning-item">
+                    <div class="meaning-letter">M</div>
+                    <p>M – Marriage: A deep bond may lead to a lifelong relationship.</p>
+                </div>
+                <div class="meaning-item">
+                    <div class="meaning-letter">E</div>
+                    <p>E – Enemy: There's conflict or rivalry.</p>
+                </div>
+                <div class="meaning-item">
+                    <div class="meaning-letter">S</div>
+                    <p>S – Siblings: You're like brothers/sisters.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="toast" class="toast"></div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // DOM Elements
+            const name1Input = document.getElementById('name1');
+            const name2Input = document.getElementById('name2');
+            const checkBtn = document.getElementById('check-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const resultContainer = document.getElementById('result-container');
+            const flamesResult = document.getElementById('flames-result');
+            const flamesDescription = document.getElementById('flames-description');
+            const flamesLetter = document.getElementById('flames-letter');
+            const toast = document.getElementById('toast');
+            
+            // FLAMES meanings
+            const flamesMeanings = {
+                'F': {
+                    result: 'FRIENDS',
+                    description: 'You both are great friends with a strong bond of trust and support. This friendship can bring joy and comfort to both of your lives.'
+                },
+                'L': {
+                    result: 'LOVERS',
+                    description: 'There\'s a romantic connection between you both. You share feelings that go beyond friendship, and there\'s potential for a deeper relationship.'
+                },
+                'A': {
+                    result: 'AFFECTION',
+                    description: 'You have a soft corner for each other. There\'s warmth and tenderness in your relationship, making you feel cared for and appreciated.'
+                },
+                'M': {
+                    result: 'MARRIAGE',
+                    description: 'You have a deep bond that could lead to a lifelong commitment. You complement each other well and share similar values and goals in life.'
+                },
+                'E': {
+                    result: 'ENEMIES',
+                    description: 'There\'s conflict or rivalry between you. You may have different values or opinions that clash, making it difficult to maintain a harmonious relationship.'
+                },
+                'S': {
+                    result: 'SIBLINGS',
+                    description: 'You\'re like brothers or sisters. You have a special connection based on mutual respect, understanding, and shared experiences.'
+                }
+            };
+            
+            // Show toast message
+            function showToast(message, duration = 3000) {
+                toast.textContent = message;
+                toast.classList.add('show');
+                
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, duration);
+            }
+            
+            // Calculate FLAMES result
+            function calculateFlames(name1, name2) {
+                // Convert names to lowercase and remove spaces
+                name1 = name1.toLowerCase().replace(/\s/g, '');
+                name2 = name2.toLowerCase().replace(/\s/g, '');
+                
+                // Count common characters
+                let commonChars = 0;
+                const name1Chars = name1.split('');
+                const name2Chars = name2.split('');
+                
+                // Mark common characters
+                const name1Marked = [];
+                const name2Marked = [];
+                
+                // First pass: mark common characters
+                for (let i = 0; i < name1Chars.length; i++) {
+                    for (let j = 0; j < name2Chars.length; j++) {
+                        if (name1Chars[i] === name2Chars[j] && !name1Marked[i] && !name2Marked[j]) {
+                            name1Marked[i] = true;
+                            name2Marked[j] = true;
+                            commonChars += 2;
+                            break;
+                        }
+                    }
+                }
+                
+                // Calculate remaining characters
+                const remainingChars = (name1.length + name2.length) - commonChars;
+                
+                // FLAMES sequence
+                const flames = ['F', 'L', 'A', 'M', 'E', 'S'];
+                
+                // Remove one character at a time based on remaining characters
+                let index = 0;
+                while (flames.length > 1) {
+                    // Calculate index to remove
+                    index = (index + remainingChars - 1) % flames.length;
+                    
+                    // Remove character at index
+                    flames.splice(index, 1);
+                }
+                
+                return flames[0];
+            }
+            
+            // Check FLAMES
+            function checkFlames() {
+                const name1 = name1Input.value.trim();
+                const name2 = name2Input.value.trim();
+                
+                if (!name1 || !name2) {
+                    showToast('Please enter both names');
+                    return;
+                }
+                
+                // Calculate FLAMES result
+                const result = calculateFlames(name1, name2);
+                
+                // Display result with animation
+                flamesLetter.textContent = result;
+                flamesLetter.style.animation = 'none';
+                
+                // Trigger reflow
+                void flamesLetter.offsetWidth;
+                
+                // Restart animation
+                flamesLetter.style.animation = 'spin 2s ease-in-out';
+                
+                // Show result after animation
+                setTimeout(() => {
+                    const meaning = flamesMeanings[result];
+                    flamesResult.textContent = meaning.result;
+                    flamesDescription.textContent = meaning.description;
+                    resultContainer.style.display = 'block';
+                    
+                    // Scroll to result
+                    resultContainer.scrollIntoView({ behavior: 'smooth' });
+                }, 2000);
+            }
+            
+            // Reset form
+            function resetForm() {
+                name1Input.value = '';
+                name2Input.value = '';
+                resultContainer.style.display = 'none';
+                name1Input.focus();
+            }
+            
+            // Event listeners
+            checkBtn.addEventListener('click', checkFlames);
+            resetBtn.addEventListener('click', resetForm);
+            
+            // Allow Enter key to submit
+            name2Input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    checkFlames();
+                }
+            });
+            
+            // Focus on first input
+            name1Input.focus();
+        });
+    </script>
+</body>
+</html>
